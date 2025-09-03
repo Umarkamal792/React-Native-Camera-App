@@ -1,29 +1,33 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { Stack } from "expo-router";
+import { createContext, useState } from "react";
 
-import { useColorScheme } from '@/hooks/useColorScheme';
+type GalleryContextType = {
+  photos: string[];
+  setPhotos: React.Dispatch<React.SetStateAction<string[]>>;
+};
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
+export const GalleryContext = createContext<GalleryContextType>({
+  photos: [],
+  setPhotos: () => {},
+});
 
-  if (!loaded) {
-    // Async font loading only occurs in development.
-    return null;
-  }
+export default function Layout() {
+  const [photos, setPhotos] = useState<string[]>([]);
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" />
+    <GalleryContext.Provider value={{ photos, setPhotos }}>
+      <Stack
+        screenOptions={{
+          headerTransparent: true,
+          headerTitleAlign: "center",
+          headerTintColor: "#d5d5d5ff", 
+          headerTitleStyle: { fontSize: 20, fontWeight: "bold" }, 
+        }}
+      >
+        <Stack.Screen name="index" options={{ title: "Home" }} />
+        <Stack.Screen name="camera" options={{ title: "Camera" }} />
+        <Stack.Screen name="gallery" options={{ title: "Gallery" }} />
       </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    </GalleryContext.Provider>
   );
 }
